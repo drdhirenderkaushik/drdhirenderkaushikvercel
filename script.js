@@ -1,0 +1,32 @@
+const b=document.querySelector('header button'),n=document.querySelector('nav');
+b.onclick=()=>b.setAttribute('aria-expanded',n.classList.toggle('open'));
+n.onclick=()=>n.classList.remove('open');
+document.getElementById('year').textContent=new Date().getFullYear();
+const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}}));
+document.querySelectorAll('.up').forEach(el=>o.observe(el));
+;(()=>{
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const all=document.querySelectorAll('main>section:not(.hero),.stats div');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');io.unobserve(t);
+const num=t.matches('.stats div')&&t.querySelector('b');if(num&&!calm){const end=num.textContent;let s;const f=x=>{s??=x;const p=Math.min((x-s)/1600,1);num.textContent=String(Math.round(end*(1-(1-p)**3))).padStart(end.length,'0');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}),{threshold:0,rootMargin:'0px 0px -60px'});
+document.querySelectorAll('.stats div').forEach(d=>d.classList.add('up'));
+document.querySelectorAll('main>section:not(.hero)>h2,main>section:not(.hero)>div:not(.bento,.stats),main>section>p').forEach(d=>{d.classList.add('up');io.observe(d)});
+all.forEach(el=>io.observe(el));
+const bar=document.body.appendChild(document.createElement('i'));bar.className='progress';
+const head=document.querySelector('header');
+const sc=()=>{head.classList.toggle('small',scrollY>40);bar.style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`};addEventListener('scroll',sc,{passive:true});sc();
+document.querySelectorAll('.bento article').forEach(c=>c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')});
+const hero=document.querySelector('.hero');if(!hero||calm)return;
+const cv=hero.appendChild(document.createElement('canvas')),g=cv.getContext('2d');let w,h,p;
+const size=()=>{w=cv.width=hero.clientWidth;h=cv.height=hero.clientHeight;p=Array.from({length:Math.min(60,w/20|0)},()=>[Math.random()*w,Math.random()*h,Math.random()-.5,Math.random()-.5])};size();addEventListener('resize',size);
+(function draw(){g.clearRect(0,0,w,h);g.fillStyle='#d3b77ecc';p.forEach((a,i)=>{a[0]+=a[2]*.6;a[1]+=a[3]*.6;if(a[0]<0||a[0]>w)a[2]*=-1;if(a[1]<0||a[1]>h)a[3]*=-1;for(const c of p.slice(i+1)){const d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(d<130){g.strokeStyle=`rgba(130,205,200,${(1-d/130)*.3})`;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1]);g.stroke()}}g.beginPath();g.arc(a[0],a[1],2.2,0,7);g.fill()});requestAnimationFrame(draw)})();
+})();
+;(()=>{
+const tabs=document.querySelectorAll('.tabs button'),pans=document.querySelectorAll('.pan');
+tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===t));pans.forEach((p,i)=>p.classList.toggle('on',i==t.dataset.i))});
+const icons=['M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7 15h10','M5 19C5 9 11 4 20 4c0 10-6 15-15 15zM5 19l9-9','M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12L4 7.5M12 12v9','M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6','M7 17a4 4 0 010-6l4-4a4 4 0 016 6l-4 4a4 4 0 01-6 0zM9 9l6 6'];
+document.querySelectorAll('.bento article').forEach((a,i)=>a.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg>`));
+const el=document.getElementById('type');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const w=['Pharmacology','Medicinal Plants','Phytochemistry','Toxicology','Drug Design'];let i=0,n=w[0].length,d=-1;
+(function t(){n+=d;el.textContent=w[i].slice(0,n);let ms=d>0?90:45;if(n===w[i].length){d=-1;ms=1600}else if(n===0){i=(i+1)%w.length;d=1}setTimeout(t,ms)})();
+})();
